@@ -1,0 +1,167 @@
+openapi: 3.0.0
+info:
+  title: Panini Support Tickets API
+  description: API for managing internal support tickets for the FIFA World Cup 2026 album distribution.
+  version: 1.0.0
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  userId: { type: string }
+
+  /tickets:
+    get:
+      summary: List all tickets
+      responses:
+        '200':
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+    post:
+      summary: Create a new ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreate'
+      responses:
+        '201':
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+
+  /tickets/{ticketId}/priority:
+    patch:
+      summary: Update ticket priority
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [priority]
+              properties:
+                priority: { $ref: '#/components/schemas/Priority' }
+      responses:
+        '200':
+          description: Priority updated
+
+  /tickets/{ticketId}/status:
+    patch:
+      summary: Update ticket status
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/Status' }
+      responses:
+        '200':
+          description: Status updated
+
+components:
+  schemas:
+    Priority:
+      type: string
+      description: Ticket priority level
+      enum: [LOW, MEDIUM, HIGH]
+
+    Status:
+      type: string
+      description: Ticket status
+      enum: [OPEN, IN_PROGRESS, RESOLVED, CLOSED]
+
+    Ticket:
+      type: object
+      required: [id, title, description, priority, status, supplier, category, createdAt]
+      properties:
+        id:
+          type: string
+          description: Unique ticket identifier
+        title:
+          type: string
+          description: Ticket title
+        description:
+          type: string
+          description: Detailed description of the incident
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/Status'
+        supplier:
+          type: string
+          description: Related supplier name
+        category:
+          type: string
+          description: Incident category (Inventario, Calidad, Distribución, etc.)
+        createdAt:
+          type: string
+          format: date-time
+          description: Ticket creation timestamp (ISO 8601)
+
+    TicketCreate:
+      type: object
+      required: [title, description, supplier, category, priority]
+      properties:
+        title:
+          type: string
+          description: Ticket title
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          description: Detailed description of the incident
+          minLength: 10
+          maxLength: 2000
+        supplier:
+          type: string
+          description: Related supplier
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          description: Incident category
+          minLength: 1
+          maxLength: 50
+        priority:
+          $ref: '#/components/schemas/Priority'
+
