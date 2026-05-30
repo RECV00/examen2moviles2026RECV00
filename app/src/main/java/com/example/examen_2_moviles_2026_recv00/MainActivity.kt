@@ -4,13 +4,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.examen_2_moviles_2026_recv00.domain.model.Ticket
+import com.example.examen_2_moviles_2026_recv00.navigation.NavDestinations
+import com.example.examen_2_moviles_2026_recv00.ui.AppViewModelProvider
+import com.example.examen_2_moviles_2026_recv00.ui.screens.create.CreateTicketScreen
+import com.example.examen_2_moviles_2026_recv00.ui.screens.detail.TicketDetailScreen
+import com.example.examen_2_moviles_2026_recv00.ui.screens.login.LoginScreen
+import com.example.examen_2_moviles_2026_recv00.ui.screens.tickets.TicketListScreen
 import com.example.examen_2_moviles_2026_recv00.ui.theme.Examen2moviles2026RECV00Theme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +26,65 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Examen2moviles2026RECV00Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                PaniniApp()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun PaniniApp() {
+    val navController = rememberNavController()
+    val selectedTicket = remember { mutableStateOf<Ticket?>(null) }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Examen2moviles2026RECV00Theme {
-        Greeting("Android")
+    NavHost(
+        navController = navController,
+        startDestination = NavDestinations.Login.route
+    ) {
+        composable(NavDestinations.Login.route) {
+            LoginScreen(
+                viewModel = viewModel(factory = AppViewModelProvider.Factory),
+                onLoginSuccess = {
+                    navController.navigate(NavDestinations.TicketList.route) {
+                        popUpTo(NavDestinations.Login.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+        
+        composable(NavDestinations.TicketList.route) {
+            TicketListScreen(
+                viewModel = viewModel(factory = AppViewModelProvider.Factory),
+                onCreateTicket = {
+                    navController.navigate(NavDestinations.CreateTicket.route)
+                },
+                onTicketDetail = { ticket ->
+                    selectedTicket.value = ticket
+                    navController.navigate("ticket_detail")
+                }
+            )
+        }
+        
+        composable(NavDestinations.CreateTicket.route) {
+            CreateTicketScreen(
+                viewModel = viewModel(factory = AppViewModelProvider.Factory),
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable("ticket_detail") {
+            selectedTicket.value?.let { ticket ->
+                TicketDetailScreen(
+                    viewModel = viewModel(factory = AppViewModelProvider.Factory),
+                    ticket = ticket,
+                    onNavigateBack = {
+                        selectedTicket.value = null
+                        navController.popBackStack()
+                    }
+                )
+            }
+        }
     }
 }
