@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,14 +23,22 @@ import com.example.examen_2_moviles_2026_recv00.ui.core.UiState
 fun TicketListScreen(
     viewModel: TicketListViewModel,
     onCreateTicket: () -> Unit,
-    onTicketDetail: (Ticket) -> Unit
+    onTicketDetail: (Ticket) -> Unit,
+    onAdminClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Tickets de Soporte") }
+                title = { Text("Tickets de Soporte") },
+                actions = {
+                    if (FeatureFlags.ADMIN_PANEL_ENABLED) {
+                        IconButton(onClick = onAdminClick) {
+                            Icon(Icons.Default.Settings, contentDescription = "Panel de Administración")
+                        }
+                    }
+                }
             )
         },
         floatingActionButton = {

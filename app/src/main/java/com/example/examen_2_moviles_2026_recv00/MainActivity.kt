@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.examen_2_moviles_2026_recv00.domain.model.Ticket
 import com.example.examen_2_moviles_2026_recv00.navigation.NavDestinations
 import com.example.examen_2_moviles_2026_recv00.ui.AppViewModelProvider
+import com.example.examen_2_moviles_2026_recv00.ui.screens.admin.AdminPanelScreen
 import com.example.examen_2_moviles_2026_recv00.ui.screens.create.CreateTicketScreen
 import com.example.examen_2_moviles_2026_recv00.ui.screens.detail.TicketDetailScreen
 import com.example.examen_2_moviles_2026_recv00.ui.screens.login.LoginScreen
@@ -61,6 +62,9 @@ fun PaniniApp() {
                 onTicketDetail = { ticket ->
                     selectedTicket.value = ticket
                     navController.navigate("ticket_detail")
+                },
+                onAdminClick = {
+                    navController.navigate("admin_panel")
                 }
             )
         }
@@ -85,6 +89,14 @@ fun PaniniApp() {
                     }
                 )
             }
+        }
+
+        composable("admin_panel") {
+            AdminPanelScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

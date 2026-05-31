@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.examen_2_moviles_2026_recv00.PaniniApplication
+import com.example.examen_2_moviles_2026_recv00.ui.screens.admin.AdminPanelViewModel
 import com.example.examen_2_moviles_2026_recv00.ui.screens.create.CreateTicketViewModel
 import com.example.examen_2_moviles_2026_recv00.ui.screens.detail.TicketDetailViewModel
 import com.example.examen_2_moviles_2026_recv00.ui.screens.login.LoginViewModel
@@ -23,6 +24,9 @@ object AppViewModelProvider {
         }
         initializer {
             TicketDetailViewModel(paniniApplication().container.ticketRepository)
+        }
+        initializer {
+            AdminPanelViewModel()
         }
     }
 }
